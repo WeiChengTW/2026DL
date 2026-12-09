@@ -1,11 +1,11 @@
 # 胸部 X 光肺炎偵測：Leo 版（Faster R-CNN）
 
 > Kaggle [RSNA Pneumonia Detection Challenge](https://www.kaggle.com/c/rsna-pneumonia-detection-challenge)：在胸部 X 光上框出肺炎區域。
-> 兩種 Faster R-CNN 加資料擴增，原圖與翻轉共四份預測做座標融合，在一張 RTX 4060 筆電顯示卡上完成。
+> 兩種 Faster R-CNN 加資料擴增，原圖與翻轉共四份預測做座標融合，在一張 RTX 4060 筆電顯示卡上完成；最後再跟組員 William 的 YOLO11m + 分類器合併。
 
 | Kaggle Private（最佳） | 只用驗證集決定參數 | 比 baseline 進步 | 上傳次數 |
 |:---:|:---:|:---:|:---:|
-| **0.19910** | 0.17999 | +51.5% | 105 |
+| **0.20877** | 0.17999 | +58.9% | 110 |
 
 ![三種類別的範例](Leo_FasterRCNN/figures/08_classes.jpg)
 <sub>左：正常　中：不正常但非肺炎　右：肺炎（橘框為放射科醫師標註）</sub>
@@ -30,11 +30,12 @@
 | full8 第 3 輪 + 框縮成 87.5% | 0.2325（不縮框） | 0.16831 | 0.07936 |
 | v1aug2 + v2aug 投票合併，門檻 0.65、縮框 87.5%（參數全部用驗證集決定） | 0.2435（不縮框） | 0.17999 | 0.11111 |
 | 同上，門檻 0.55、縮框 86%（這兩個參數看 Kaggle 分數調的） | — | 0.19516 | 0.11111 |
-| **同上 + 翻轉預測共四份做座標融合、每張最多 2 框** | 0.2501（不縮框） | **0.19910** | 0.08730 |
+| 同上 + 翻轉預測共四份做座標融合、每張最多 2 框（只用自己的模型最好） | 0.2501（不縮框） | 0.19910 | 0.08730 |
+| **同上再跟組員 William 的 YOLO11m + 分類器合併**（`mergeW.py`） | — | **0.20877** | 0.08928 |
 | *參照：第 1 名簡化模型（[i-pan/kaggle-rsna18](https://github.com/i-pan/kaggle-rsna18)）* | — | *0.253* | — |
 
 > [!IMPORTANT]
-> 最後兩列的門檻和縮框比例是拿 Kaggle Private 分數挑出來的，等於看過考卷再調參數，會比模型真實實力高一點。只用自己驗證集做決定的最好成績是 **0.17999**，兩個數字都列出來。
+> 最後三列的門檻、縮框比例（跟 William 合併時的門檻與權重也是）是拿 Kaggle Private 分數挑出來的，等於看過考卷再調參數，會比模型真實實力高一點。只用自己驗證集做決定的最好成績是 **0.17999**，兩個數字都列出來。
 
 正式排名看 Kaggle Private。驗證分數 > Private > Public 的順序是合理的：驗證集和訓練資料是同一種標法，信心門檻也是在驗證集上挑的；Public 只用了測試集的一小部分。
 
@@ -96,6 +97,7 @@ flowchart LR
 | 提交檔（縮框） | 指定訓練結果和縮框比例產生提交檔 | `make_submission.py` |
 | 模型合併 | NMS 聯集、翻轉 TTA、投票合併 | `ensemble.py`、`tta.py`、`vote.py` |
 | 座標融合 | 翻轉預測 + 多份預測座標加權平均、每張最多 K 框 | `flip_preds.py`、`pp.py`、`pp3.py` |
+| 跟組員模型合併 | 跟 William 的提交檔按位置配對、分數平均 | `mergeW.py` |
 
 ## 錯誤分析
 
@@ -297,7 +299,31 @@ v1aug2 + v2aug 投票，驗證集上最佳門檻 0.65，分數 0.2435，縮框 8
 
 </details>
 
-所有上傳紀錄（105 次）都在 `kaggle_submissions.csv`。
+<details>
+<summary><b>跟組員 William 的模型合併</b>：目前最佳 0.20877（<code>mergeW.py</code>）</summary>
+
+自己的模型換種子、換切法、換尺寸、加輪數都卡在 0.199，剩下沒試過的是「跟架構不同的模型合併」。組員 William 的做法跟我們差很多：YOLO11m 五折 WBF 合併，再加一個 ConvNeXt-Tiny 分類器先判斷有沒有肺炎，判沒有就不輸出框（他的提交檔 `submission_ens_c0.03_t0.25.csv` 在 William 分支，Private 0.19070）。兩個模型犯的錯不一樣，合併後一邊漏的另一邊常能補上。
+
+合併分三步：
+
+1. **對齊分數**：William 的信心分數最高只有 0.44，我們的常到 0.9，尺度不同不能直接平均。所以把他第 r 高的框換成我們第 r 高的分數（按排名對應）。
+2. **配對框**：我們的每個框各自一群；William 的框跟我們某個框 IoU 超過 0.3 就加入那一群（每群最多收一個），配不到就自成一群。
+3. **平均**：每群分數 = 0.5 x 我方分數 + 0.5 x 他的分數，沒畫到的一方算 0，所以兩邊都說有才會高分；座標按分數加權平均。每張最多留 2 個框，分數 ≥ 門檻才輸出。
+
+我方權重設成 1 時，輸出跟原本 0.19910 的提交檔逐字相同，用來確認合併程式沒有改壞原本的結果。
+
+| 做法（每張最多 2 框） | Private |
+|---|---|
+| 只用自己的模型（四份座標融合） | 0.19910 |
+| William 單獨 | 0.19070 |
+| 合併，權重 0.5，門檻 0.40 / **0.45** / 0.50 | 0.20599 / **0.20877** / 0.20544 |
+| 合併，門檻 0.45，我方權重 0.4 / 0.6 | 0.20481 / 0.20435 |
+
+0.20877 換算原本的 Private 排行榜約第 26 名（共 344 隊；第 25 名 0.21085、第 30 名 0.20460）。不過旁邊的設定都落在 0.204–0.206，所以合併真正穩定的水準大約是 0.205，0.20877 是剛好碰到的高點，之後沒有再掃參數。另外這是賽後補交，排名只是換算的參考。
+
+</details>
+
+所有上傳紀錄（110 次）都在 `kaggle_submissions.csv`。
 
 ## 怎麼跑
 
@@ -309,15 +335,21 @@ kaggle competitions download -c rsna-pneumonia-detection-challenge -p data
 tar -xf data/rsna-pneumonia-detection-challenge.zip -C data
 python preprocess.py                      # 約 2 分鐘
 
-# 2. 重現目前最佳（Private 0.19910）
+# 2. 重現自己模型的最佳（Private 0.19910）
 python train_baseline.py --aug --epochs 4 --out runs/v1aug2                    # 每輪約 25 分鐘
 python train_baseline.py --arch frcnn_v2 --aug --epochs 4 --out runs/v2aug     # 每輪約 35 分鐘
 python flip_preds.py runs/v1aug2          # 產生翻轉預測 val/test_preds_flip.pkl
 python flip_preds.py runs/v2aug
 python pp3.py 0.86 0.55 2 f4 runs/v1aug2/test_preds.pkl runs/v1aug2/test_preds_flip.pkl runs/v2aug/test_preds.pkl runs/v2aug/test_preds_flip.pkl
-# → runs/ens/pp3_f4_s0.86_t0.55_k2.csv
+# → runs/ens/pp3_f4_s0.86_t0.55_k2.csv（只用自己的模型，Private 0.19910）
 
-# 3. 報告用的統計與圖
+# 3. 跟 William 的模型合併（Private 0.20877）
+python pp3.py 0.86 0.0 2 f4raw runs/v1aug2/test_preds.pkl runs/v1aug2/test_preds_flip.pkl runs/v2aug/test_preds.pkl runs/v2aug/test_preds_flip.pkl
+mkdir -p runs/mergeW
+git show origin/William:submission_ens_c0.03_t0.25.csv > runs/mergeW/william.csv
+python mergeW.py 0.45 0.5                 # → runs/mergeW/m_a0.5_t0.45_k2.csv
+
+# 4. 報告用的統計與圖
 python eda.py                             # 類別、框數、框大小
 python report_stats.py                    # 拍攝方向 / 年齡 / 性別、相關係數、錯誤分析（約 2 分鐘）
 python make_report_figures.py             # figures/08、09
@@ -359,7 +391,7 @@ python train_baseline.py --aug --epochs 4 --split split_b.csv --out runs/v1aug_b
 |---|---|
 | 前處理與資料分析 | `preprocess.py`、`eda.py`、`report_stats.py`、`make_split_b.py` |
 | 訓練與預測 | `train_baseline.py`、`finish.py`、`classify.py`、`flip_preds.py`、`ms_tta.py` |
-| 合併與後處理 | `ensemble.py`、`tta.py`、`vote.py`、`pp.py`、`pp3.py`、`fuse2.py`、`sub2.py`、`sub3.py`、`combine.py` |
+| 合併與後處理 | `ensemble.py`、`tta.py`、`vote.py`、`pp.py`、`pp3.py`、`fuse2.py`、`sub2.py`、`sub3.py`、`combine.py`、`mergeW.py` |
 | 提交檔 | `make_submission.py`、`shrink_boxes.py`、`sweep.py` |
 | 出圖 | `make_process_figures.py`、`make_report_figures.py` |
 | 紀錄 | `*_log.txt`（各次訓練）、`kaggle_submissions.csv`、`shrink_results.csv`、`combine_results.csv` |

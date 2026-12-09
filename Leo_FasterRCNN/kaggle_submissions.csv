@@ -1,4 +1,9 @@
 fileName,description,publicScore,privateScore
+m_a0.4_t0.45_k2.csv,f4 + William merge m_a0.4_t0.45_k2,0.08928,0.20481
+m_a0.6_t0.45_k2.csv,f4 + William merge m_a0.6_t0.45_k2,0.08928,0.20435
+m_a0.5_t0.5_k2.csv,f4 + William merge m_a0.5_t0.5_k2,0.08928,0.20544
+m_a0.5_t0.45_k2.csv,"f4 fuse + William YOLO/cls, rank-mapped avg a0.5 t0.45",0.08928,0.20877
+m_a0.5_t0.4_k2.csv,"f4 fuse + William YOLO/cls, rank-mapped avg a0.5 t0.4",0.08928,0.20599
 w_bb_0.86_0.86_t0.55.csv,w 0.86 0.86 0.55 bb,0.11904,0.18781
 w_f8_0.86_0.86_t0.5.csv,w 0.86 0.86 0.5 f8,0.10515,0.19408
 w_f8_0.86_0.86_t0.55.csv,w 0.86 0.86 0.55 f8,0.11111,0.1943
