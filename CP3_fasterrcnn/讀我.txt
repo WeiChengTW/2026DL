@@ -1,0 +1,10 @@
+﻿Leo 的部分：RSNA Pneumonia Detection（Faster R-CNN）
+
+code/          全部程式、訓練紀錄 log、README（方法、分數表、怎麼重跑都寫在裡面）
+submissions/   最終提交檔
+  final_merge_with_William_private0.20877.csv  跟 William 的 YOLO11m 合併後，Private 0.20877（最終版）
+  leo_only_fasterrcnn_private0.19910.csv       只用 Leo 自己的 Faster R-CNN，Private 0.19910
+study_page/    口試準備用的整理網頁，雙擊用瀏覽器開
+
+模型權重 best.pth 太大（兩個加起來約 340 MB）沒放進來，需要的話再跟 Leo 拿。
+GitHub：github.com/Wei-ChengTW/2026DL 的 Leo 分支，Leo_FasterRCNN 資料夾。

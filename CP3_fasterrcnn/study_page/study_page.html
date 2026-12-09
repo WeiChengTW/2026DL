@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RSNA 期末報告準備</title>
+<meta name="claude:search" content="胸部 X 光肺炎偵測期末專案的口試準備頁，用簡單的話講任務、評分、Faster R-CNN、訓練、每次改良與程式，難的地方都附白話補充。有可拖動的評分示範、名詞小抄、要會講清單和可篩選的問答練習，版面像一份印好的研究提案。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap">
+<style>
+/* VOICE: 像一份印好的研究提案，安靜、精確，結論先講
+   IDEA: 學術期刊的版面：左欄是段落標題，右欄是內文，細線分隔
+   PICTURE: 開頭是分數一路爬升的細長條，最後一條用強調色
+   COLOUR and TYPE: 墨黑與紙白為中性，深藍 #13294b 一個主色，橘 #c4501a 只給醫師框與最終成績；Noto Serif TC 標題、Noto Sans TC 內文
+   LAYOUT: 寬螢幕左窄右寬的非對稱兩欄，手機改單欄；不用卡片、圓角、色條 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#111315);--ink:light-dark(#16181b,#e7e5e0);--mute:light-dark(#6b6f75,#9a9ea4);--hair:light-dark(#d9d6cf,#2c2f33);--pri:light-dark(#13294b,#9fb7dc);--acc:light-dark(#c4501a,#f08a5a);--code:light-dark(#f1efea,#191c1f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.75 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.serif,h1,h2{font-family:"Noto Serif TC",serif}
+.band{padding:clamp(36px,5vw,72px) max(6vw,18px)}
+.wrap{max-width:1120px;margin:0 auto}
+h1{font-size:clamp(34px,6vw,64px);line-height:1.08;margin:0;font-weight:700;letter-spacing:-.01em;text-wrap:balance;max-width:15em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.25;margin:0 0 18px;font-weight:700;text-wrap:balance}
+h3{font-size:18px;margin:30px 0 6px;font-weight:700}
+p{margin:0 0 14px;max-width:68ch}
+a{color:var(--pri);text-underline-offset:3px}
+b{font-weight:700}
+.lede{font-size:18px;color:var(--mute);margin-top:22px}
+.hero{padding-bottom:40px}
+.headline{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:clamp(24px,5vw,72px);align-items:end;margin-top:44px;border-top:1px solid var(--ink);padding-top:18px}
+.hero-n{font-family:"Noto Serif TC",serif;font-size:clamp(64px,12vw,148px);line-height:.95;font-weight:700;color:var(--acc);font-variant-numeric:tabular-nums}
+.hero-cap{font-size:15px;color:var(--mute);margin-top:10px}
+.side dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px;align-items:baseline}
+.side dt{font-family:"Noto Serif TC",serif;font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.side dd{margin:0;font-size:14.5px;color:var(--mute);line-height:1.45}
+.ladder{margin-top:48px;display:grid;gap:12px}
+.rung{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 3.4em;gap:18px;align-items:center;font-size:15px}
+.rung .lab{line-height:1.35}
+.rung .lab small{display:block;color:var(--mute);font-size:13.5px}
+.track{position:relative;height:6px;background:var(--hair)}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--pri)}
+.fill.fin{background:var(--acc)}
+.mark{position:absolute;top:-9px;bottom:-9px;border-left:1px solid var(--mute)}
+.val{text-align:right;font-variant-numeric:tabular-nums}
+.rung.fin .val{color:var(--acc);font-weight:700}
+.legend{font-size:13.5px;color:var(--mute);margin-top:14px;max-width:none}
+nav.scroll{display:flex;gap:4px 24px;flex-wrap:wrap;padding:12px max(6vw,18px);border-top:1px solid var(--hair);border-bottom:1px solid var(--hair);background:var(--bg)}
+nav.scroll a{color:var(--ink);text-decoration:none;font-size:15px;padding:8px 0;min-height:40px;display:inline-flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{color:var(--pri);text-decoration:underline;outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+section.band{border-top:1px solid var(--hair)}
+@media(min-width:900px){
+ section.band>.wrap{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,8fr);column-gap:56px}
+ section.band>.wrap>*{grid-column:2}
+ section.band>.wrap>h2{grid-column:1;grid-row:1/span 40;align-self:start;font-size:28px}
+}
+.aside{font-size:15px;color:var(--mute);margin:18px 0;max-width:68ch}
+.aside b:first-child{color:var(--pri);margin-right:.5em}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:15px}
+th,td{border-bottom:1px solid var(--hair);padding:9px 12px 9px 0;text-align:left;vertical-align:top}
+thead th{font-weight:500;color:var(--mute);font-size:13.5px;border-bottom:1px solid var(--ink)}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-right:0}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px;margin:8px 0 18px}
+.cols>div{border-top:1px solid var(--ink);padding-top:10px}
+.cols h3{margin:0 0 6px}
+.pipe{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:18px 0 24px;border-top:1px solid var(--ink)}
+.stage{padding:10px 12px 0 0}
+.stage+.stage{border-left:1px solid var(--hair);padding-left:12px}
+.stage b{display:block;font-size:15px}
+.stage span{display:block;font-size:13.5px;color:var(--mute);line-height:1.5}
+.stage em{display:block;font-style:normal;font-size:12.5px;color:var(--pri);margin-top:6px;font-family:ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.demo{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:32px;align-items:start;margin-top:16px}
+.film{background:#0e1113;aspect-ratio:1;position:relative}
+.film svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl label{display:block;font-size:15px;margin:10px 0 0}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--pri)}
+.ctl .chk{display:flex;gap:10px;align-items:center;min-height:44px}
+.ctl .chk input{width:18px;height:18px;accent-color:var(--pri)}
+.readout{display:flex;gap:28px;align-items:baseline;margin:6px 0}
+.readout span{font-size:14px;color:var(--mute)}
+.big{font-family:"Noto Serif TC",serif;font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink);margin-left:6px}
+.chips{font-size:14px;line-height:1.9;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.chip{margin-right:14px;white-space:nowrap}
+.chip.y{color:var(--pri)}
+.chip.x{color:var(--mute);text-decoration:line-through}
+pre{background:var(--code);padding:14px 16px;font:13.5px/1.65 ui-monospace,Consolas,monospace;overflow-x:auto;margin:10px 0 12px}
+code{font-family:ui-monospace,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+pre code{font-size:inherit;overflow-wrap:normal}
+.c{color:var(--mute)}.k{color:var(--pri);font-weight:600}.s{color:var(--acc)}
+details{border-top:1px solid var(--hair)}
+details:last-of-type{border-bottom:1px solid var(--hair)}
+summary{cursor:pointer;padding:12px 0;min-height:44px;list-style:none;display:flex;gap:12px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";margin-left:auto;color:var(--mute);font-size:18px;line-height:1}
+details[open]>summary::after{content:"−"}
+details>div{padding:0 0 14px}
+.tl{list-style:none;padding:0;margin:8px 0 18px}
+.tl li{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.tl li:first-child{border-top:1px solid var(--ink)}
+.tl .when{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl p{margin:2px 0 0;font-size:15px}
+.tl li.fail b{color:var(--mute)}
+.qbar{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;margin:4px 0 14px;border-bottom:1px solid var(--ink)}
+.qbar button{font:inherit;font-size:15px;min-height:44px;padding:0;border:0;background:none;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.qbar button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--pri)}
+.qbar input{font:inherit;font-size:16px;min-height:40px;padding:0 2px;border:0;border-bottom:1px solid var(--hair);background:none;color:var(--ink);flex:1 1 200px;margin-left:auto;border-radius:0}
+.qbar button:focus-visible,.qbar input:focus-visible,summary:focus-visible,nav a:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.who{font-size:13px;color:var(--pri);white-space:nowrap;width:2.6em;flex:none}
+.who.a{color:var(--mute)}
+.qa .ans{margin-left:calc(2.6em + 12px)}
+.qa .tip{margin-left:calc(2.6em + 12px);font-size:14.5px;color:var(--mute)}
+#qcount{font-size:13.5px;color:var(--mute)}
+.script{padding-left:1.2em}.script li{margin-bottom:10px;padding-left:4px}
+footer{font-size:14px;color:var(--mute)}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:900px){.pipe{grid-template-columns:repeat(3,minmax(0,1fr))}.stage:nth-child(4){border-left:0;padding-left:0}.stage{padding-bottom:12px}}
+@media(max-width:760px){.headline,.cols,.demo{grid-template-columns:minmax(0,1fr)}.film{max-width:300px}.rung{grid-template-columns:minmax(0,1fr) 3.4em;gap:4px 12px}.rung .lab{grid-column:1/-1}.pipe{grid-template-columns:minmax(0,1fr)}.stage,.stage+.stage{border-left:0;padding-left:0;border-bottom:1px solid var(--hair)}.qa .ans,.qa .tip{margin-left:0}}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.tl li{grid-template-columns:minmax(0,1fr);gap:2px}}
+h2 small{display:block;font-family:"Noto Sans TC",sans-serif;font-size:13.5px;font-weight:700;color:var(--pri);margin-bottom:8px;letter-spacing:.02em}
+.key{font-family:"Noto Serif TC",serif;font-size:clamp(19px,2.2vw,22px);line-height:1.55;font-weight:700;margin:0 0 18px;max-width:34em}
+.easy{margin:-4px 0 16px;padding-top:6px;font-size:15.5px;max-width:68ch}
+.easy::before{content:"簡單說　";font-weight:700;color:var(--pri)}
+.terms{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 18px;margin:20px 0;padding-top:12px;border-top:1px solid var(--hair);font-size:15px}
+.terms dt{font-weight:700}
+.terms dd{margin:0;color:var(--mute)}
+.terms-h{font-size:13.5px;color:var(--mute);margin:24px 0 -12px}
+.must{margin-top:26px;border-top:1px solid var(--ink);padding-top:10px}
+.must h3{margin:0 0 6px;font-size:16px}
+.must ul{margin:0;padding-left:1.2em}
+.must li{margin-bottom:4px}
+.steps{padding-left:1.4em;margin:0 0 16px}
+.steps li{margin-bottom:8px;padding-left:4px}
+.howto{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:6px 18px;margin-top:40px;padding-top:14px;border-top:1px solid var(--hair);font-size:15px}
+.howto dt{font-weight:700}
+.howto dd{margin:0;color:var(--mute)}
+@media(max-width:600px){.terms,.howto{grid-template-columns:minmax(0,1fr);gap:2px}.terms dd,.howto dd{margin-bottom:8px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band hero">
+<div class="wrap">
+<h1>RSNA 肺炎偵測：把我做的部分一次弄懂</h1>
+<p class="lede">這頁只講你負責的部分：用 Faster R-CNN 在 X 光上找肺炎，把分數一步步拉高，最後再跟 William 的模型合併。每個難的地方旁邊都有一句「簡單說」。</p>
+<div class="headline">
+<div><div class="hero-n">0.20877</div><div class="hero-cap">最後的最好成績（Kaggle Private 分數）。如果當年有參賽，大約是 344 隊裡的第 26 名。</div></div>
+<div class="side"><dl>
+<dt>0.13139</dt><dd>第一版模型的分數（上次 Checkpoint 2 報告的）</dd>
+<dt>0.17999</dt><dd>完全沒偷看考卷時的最好分數</dd>
+<dt>110</dt><dd>上傳 Kaggle 的次數</dd>
+</dl></div>
+</div>
+<div class="ladder" id="ladder"></div>
+<p class="legend">每一條是一次改良後的分數。有 * 的是看了 Kaggle 分數才決定設定的，等於偷看考卷，分數會比較好看。兩條灰色直線：左邊是第 30 名（0.20460），右邊是第 1 名（0.25475）。</p>
+<dl class="howto">
+<dt>這頁怎麼讀</dt><dd>照順序往下讀，一段大約 10 分鐘。</dd>
+<dt>粗體大字</dt><dd>這一段的重點，只記得一句的話就記這句。</dd>
+<dt>簡單說</dt><dd>難的地方換成白話再講一次。</dd>
+<dt>名詞小抄</dt><dd>這段出現的專有名詞，各用一句話解釋。</dd>
+<dt>要會講</dt><dd>口試前要能不看稿講出來的東西，拿來自我檢查。</dd>
+</dl>
+</div>
+</header>
+
+<nav class="scroll" aria-label="段落">
+<a href="#exam">口試在考什麼</a><a href="#task">比賽在比什麼</a><a href="#data">資料</a><a href="#model">模型</a><a href="#train">訓練</a><a href="#journey">分數怎麼變高</a><a href="#code">程式</a><a href="#problems">遇到的問題</a><a href="#team">分工</a><a href="#qa">問答練習</a>
+</nav>
+
+<section class="band" id="exam"><div class="wrap">
+<h2><small>先知道</small>口試在考什麼</h2>
+<p class="key">兩場口試，老師問「為什麼這樣做」，助教問「這段程式在做什麼」，而且問的是你個人。</p>
+<table class="stack">
+<thead><tr><th>場次</th><th>時間</th><th>會問什麼</th></tr></thead>
+<tbody>
+<tr><td>老師場</td><td>報告 10 分鐘、問答 8 分鐘</td><td>方法、實驗怎麼設計、結果代表什麼、你懂不懂</td></tr>
+<tr><td>助教場</td><td>報告加 Demo 8 分鐘、問答 10 分鐘</td><td>程式碼、怎麼訓練、你懂不懂</td></tr>
+</tbody></table>
+<p>這兩部分是<b>個人分數</b>：老師問方法占 12%，助教問程式占 8%。投影片組員做好了，但被問到你的部分時，要你自己回答，而且口試時不能用 AI。書面報告 12 月 28 日 23:59 前交。</p>
+</div></section>
+
+<section class="band" id="task"><div class="wrap">
+<h2><small>背景</small>這個比賽在比什麼</h2>
+<p class="key">給一張胸部 X 光，用框把肺炎的位置框起來。框得越準，分數越高。</p>
+<p>每個框還要附一個<b>信心分數</b>（0 到 1），代表模型有多確定這裡是肺炎。這種「找出東西在哪裡」的題目叫<b>物件偵測</b>。它比分類多做一件事：分類只回答「有沒有」，物件偵測還要回答「在哪裡」。</p>
+<h3>分數怎麼算，分四步</h3>
+<ol class="steps">
+<li><b>看重疊多少</b>：模型的框跟醫師的框重疊多少，用 IoU 表示。完全重合是 1，完全沒碰到是 0。</li>
+<li><b>設一條及格線</b>：IoU 超過及格線，這個框就算「框對了」。</li>
+<li><b>及格線換 8 次</b>：及格線從 0.40、0.45 一路調到 0.75，共 8 次。每次都算「框對的 ÷（框對的 + 框錯的 + 漏掉的）」，8 次取平均，就是這張圖的分數。</li>
+<li><b>所有圖片平均</b>。有一條特別規則：<b>健康的片子只要畫了框，這張直接 0 分。</b></li>
+</ol>
+<p class="easy">框得越準，越多條及格線過得了，分數就越高。所以模型寧可少畫，也不要在健康的片子上亂畫。</p>
+<div class="demo">
+<div class="film"><svg id="iouSvg" viewBox="0 0 300 300" role="img" aria-label="橘框是醫師的答案，淺藍虛線框是模型的預測"></svg></div>
+<div class="ctl">
+<p style="margin-bottom:4px">動手試試看：<b>橘框</b>是醫師的答案，<b>淺藍虛線框</b>是模型的預測。</p>
+<label for="dx">把預測框往左右移</label><input id="dx" type="range" min="-60" max="60" value="12">
+<label for="sc">把預測框放大縮小（%）</label><input id="sc" type="range" min="60" max="150" value="115">
+<div class="chk"><input id="fp" type="checkbox"><label for="fp" style="margin:0">在旁邊多畫一個錯的框</label></div>
+<div class="readout"><span>IoU<b class="big" id="iouV"></b></span><span>這張圖得分<b class="big" id="scV"></b></span></div>
+<div class="chips" id="chips"></div>
+<p style="font-size:14.5px;color:var(--mute)">試試把框縮小一點，分數會變高。我們的模型習慣把框畫得比醫師大，所以後面「縮框」這招才會有效。</p>
+</div></div>
+<p class="terms-h">名詞小抄</p>
+<dl class="terms">
+<dt>物件偵測</dt><dd>找出圖裡的東西，並且用框標出位置。</dd>
+<dt>IoU</dt><dd>兩個框的重疊面積 ÷ 兩個框合起來的面積。</dd>
+<dt>信心分數</dt><dd>模型對這個框有多確定，0 到 1。</dd>
+<dt>Kaggle</dt><dd>辦機器學習比賽的網站。上傳答案後，它會幫你算分數。</dd>
+</dl>
+<div class="must"><h3>要會講</h3><ul>
+<li>這個比賽要模型做什麼？</li>
+<li>一張圖的分數怎麼算（IoU、8 條及格線、平均）？</li>
+<li>為什麼在健康的片子上畫框特別傷？</li>
+</ul></div>
+</div></section>
+
+<section class="band" id="data"><div class="wrap">
+<h2><small>背景</small>資料長什麼樣</h2>
+<p class="key">約 2 萬 7 千張 X 光，只有兩成多有肺炎。最容易搞混的，是「有別的毛病、但不是肺炎」的片子。</p>
+<table class="stack">
+<thead><tr><th>類別</th><th class="n">張數</th><th class="n">比例</th></tr></thead>
+<tbody>
+<tr><td>正常</td><td class="n">8,851</td><td class="n">33.2%</td></tr>
+<tr><td>不正常，但不是肺炎</td><td class="n">11,821</td><td class="n">44.3%</td></tr>
+<tr><td>肺炎（有框）</td><td class="n">6,012</td><td class="n">22.5%</td></tr>
+</tbody></table>
+<p>有肺炎的片子，通常是左右肺各一個框：1 個框占 43.5%，2 個框占 54.3%。所以後來規定<b>每張圖最多留 2 個框</b>。</p>
+<h3>開始訓練前先做的處理（preprocess.py）</h3>
+<ol class="steps">
+<li><b>縮小</b>：原圖 1024 x 1024，縮成 512 x 512，醫師畫的框也跟著縮一半。原因是顯示卡記憶體只有 8GB，放不下大圖。</li>
+<li><b>切成兩份</b>：80% 拿來訓練，20%（5,337 張）留著考試用，叫<b>驗證集</b>。切的時候三種類別按比例分配，兩邊的組成才會一樣。</li>
+</ol>
+<p class="easy">驗證集是自己出的模擬考。模型訓練時沒看過這些圖，考出來的分數才準。</p>
+<p>一個病人只有一張片子，所以不會出現同一個人同時在訓練和考試兩邊的情況。</p>
+<p class="terms-h">名詞小抄</p>
+<dl class="terms">
+<dt>訓練集</dt><dd>拿來教模型的圖，答案給它看。</dd>
+<dt>驗證集</dt><dd>自己留下來的模擬考，模型沒看過。</dd>
+<dt>測試集</dt><dd>Kaggle 的 3,000 張圖。答案在 Kaggle 手上，上傳後它才告訴你分數。</dd>
+<dt>DICOM</dt><dd>醫院 X 光片的檔案格式，前處理時轉成一般的 PNG 圖。</dd>
+</dl>
+<div class="must"><h3>要會講</h3><ul>
+<li>三種類別各大約占多少？</li>
+<li>為什麼要縮成 512？</li>
+<li>驗證集是什麼？為什麼要按類別比例切？</li>
+</ul></div>
+</div></section>
+
+<section class="band" id="model"><div class="wrap">
+<h2><small>你做的</small>模型：Faster R-CNN 怎麼找肺炎</h2>
+<p class="key">分兩步：先快速圈出「可能有東西」的地方，再一個一個仔細看是不是肺炎。</p>
+<p class="easy">像醫院看片子：實習醫師先快速掃過，圈出可疑的地方；主治醫師只看那些圈起來的地方，判斷是不是肺炎，再把框畫準。</p>
+<h3>一張圖進去，經過這六站</h3>
+<div class="pipe">
+<div class="stage"><b>輸入</b><span>512 x 512 的 X 光。原本是灰階，複製成 3 份，因為模型原本吃的是彩色圖。</span></div>
+<div class="stage"><b>ResNet50</b><span>從圖裡抓出線索：邊緣、紋理、形狀。疊了 50 層，越後面的層看到越大的範圍。</span><em>backbone</em></div>
+<div class="stage"><b>FPN</b><span>把大大小小的線索整理在一起，大的病灶和小的病灶都看得到。</span><em>backbone.fpn</em></div>
+<div class="stage"><b>RPN</b><span>在圖上擺很多預設框，挑出大約 1000 個「可能有東西」的地方。這就是實習醫師。</span><em>rpn</em></div>
+<div class="stage"><b>RoI Align</b><span>把每個可疑的地方裁下來，統一成 7 x 7 的大小，方便下一站比較。</span><em>box_roi_pool</em></div>
+<div class="stage"><b>偵測頭</b><span>判斷是背景還是肺炎，順便把框修準。這就是主治醫師。</span><em>box_predictor</em></div>
+</div>
+<p>最後還會做一次 <b>NMS</b>，把重複的框刪掉。</p>
+<p class="easy">同一個地方如果有好幾個框，只留分數最高的那個。</p>
+<h3>不是從零開始學：遷移學習</h3>
+<p>這個模型原本在 COCO 上學過。COCO 是一大堆日常照片，有 91 種東西，例如人、車、狗。我們把它最後一層換掉，改成只分 2 類：<b>背景</b>和<b>肺炎</b>。前面學會的「怎麼看邊緣和形狀」全部保留。</p>
+<p class="easy">像一個很會看照片的人轉行學看 X 光，基本功已經有了，只要學最後怎麼判斷肺炎。</p>
+<h3>模型怎麼知道自己錯了：四種 loss</h3>
+<p><b>loss</b> 是「錯了多少」的分數，訓練就是想辦法讓它越來越小。Faster R-CNN 有四種，加起來一起訓練：</p>
+<table class="stack">
+<thead><tr><th>名字</th><th>在檢查什麼</th></tr></thead>
+<tbody>
+<tr><td><code>loss_objectness</code></td><td>實習醫師：這個地方有沒有東西，有沒有猜對</td></tr>
+<tr><td><code>loss_rpn_box_reg</code></td><td>實習醫師：圈的位置準不準</td></tr>
+<tr><td><code>loss_classifier</code></td><td>主治醫師：是背景還是肺炎，有沒有判對</td></tr>
+<tr><td><code>loss_box_reg</code></td><td>主治醫師：最後的框準不準</td></tr>
+</tbody></table>
+<h3>試過三種模型</h3>
+<table class="stack">
+<thead><tr><th>模型</th><th>特點</th><th class="n">模擬考分數</th></tr></thead>
+<tbody>
+<tr><td>Faster R-CNN（v1）</td><td>原始版</td><td class="n">0.2386</td></tr>
+<tr><td>Faster R-CNN v2</td><td>改良版，在 COCO 上更準</td><td class="n">0.2367</td></tr>
+<tr><td>RetinaNet</td><td>只有一步，不先圈可疑區域，直接對整張圖每個位置打分數</td><td class="n">0.1817</td></tr>
+</tbody></table>
+<p>v1 和 v2 分數差不多，但它們犯的錯不一樣，所以後面讓它們<b>投票</b>才會進步。RetinaNet 太差，就放棄了。</p>
+<p class="terms-h">名詞小抄</p>
+<dl class="terms">
+<dt>預設框（anchor）</dt><dd>先在圖上每個位置擺好的參考框，有 3 種長寬比。模型只要學「這個框該移去哪、放大多少」，比從零開始畫容易。</dd>
+<dt>COCO</dt><dd>很有名的日常照片資料集，91 種東西。</dd>
+<dt>遷移學習</dt><dd>拿別的任務學過的模型來改，不用從零訓練。</dd>
+<dt>loss</dt><dd>模型錯多少的分數，越小越好。</dd>
+<dt>NMS</dt><dd>重疊太多的框只留分數最高的那個。</dd>
+<dt>兩階段 / 一階段</dt><dd>先圈再看（Faster R-CNN），或一次看完（RetinaNet、YOLO）。</dd>
+</dl>
+<div class="must"><h3>要會講</h3><ul>
+<li>用實習醫師和主治醫師的比喻，講出 Faster R-CNN 的兩步。</li>
+<li>為什麼要用 COCO 預訓練？最後一層改成幾類？</li>
+<li>四種 loss 分別在檢查什麼？</li>
+</ul></div>
+</div></section>
+
+<section class="band" id="train"><div class="wrap">
+<h2><small>你做的</small>訓練怎麼做</h2>
+<p class="key">每次看 8 張圖，算錯了多少，就調整一點。全部的圖看 4 遍。每看完一遍考一次模擬考，留下考最好的那一版。</p>
+<table class="stack">
+<thead><tr><th>設定</th><th>白話</th><th>為什麼</th></tr></thead>
+<tbody>
+<tr><td>batch 8</td><td>每次看 8 張圖才調整一次</td><td>顯示卡一次最多放得下這麼多</td></tr>
+<tr><td>epoch 4</td><td>全部的訓練圖看 4 遍</td><td>再多就開始死背（過擬合）。看一遍要 25 到 35 分鐘</td></tr>
+<tr><td>SGD，lr 0.01</td><td>每次調整的步伐大小是 0.01</td><td>偵測模型最常用的設定</td></tr>
+<tr><td>momentum 0.9</td><td>調整時帶點慣性</td><td>方向比較穩，不會東搖西晃</td></tr>
+<tr><td>weight decay</td><td>不讓模型裡的數字變太大</td><td>防止死背</td></tr>
+<tr><td>warmup</td><td>前 500 步先小步走，再慢慢加大</td><td>一開始步伐太大，會把 COCO 學來的東西弄壞</td></tr>
+<tr><td>cosine</td><td>之後步伐慢慢變小，最後變 0</td><td>越接近終點走越小步，才停得穩</td></tr>
+<tr><td>混合精度</td><td>用比較短的數字格式計算</td><td>算得比較快，也比較省記憶體</td></tr>
+<tr><td>資料擴增</td><td>訓練時把圖隨機翻轉、移一點、放大縮小、調亮暗</td><td>讓模型看到更多樣子，不會只記住原圖</td></tr>
+</tbody></table>
+<h3>過擬合：越練越會背答案，卻不會考新題目</h3>
+<p>還沒加資料擴增前，我們讓模型看 8 遍。結果訓練時錯得越來越少（loss 從 0.0844 降到 0.0573），模擬考分數卻在第 3 遍之後就不再進步。</p>
+<p class="easy">像把考古題背熟了，換一份新考卷就不會。解法是加資料擴增，讓每次看到的圖都有點不一樣，模型就沒辦法死背。</p>
+<h3>門檻：分數多高的框才留下來</h3>
+<p>模型會吐出很多框，每個框都有信心分數。我們要決定一條線，信心超過這條線的框才交出去。做法是從 0.10 試到 0.95，看哪條線讓模擬考分數最高。</p>
+<p class="terms-h">名詞小抄</p>
+<dl class="terms">
+<dt>epoch</dt><dd>全部訓練圖看完一遍。</dd>
+<dt>batch</dt><dd>一次看幾張圖才調整一次。</dd>
+<dt>learning rate（lr）</dt><dd>每次調整的步伐大小。</dd>
+<dt>過擬合</dt><dd>訓練資料背得很熟，新資料卻做不好。</dd>
+<dt>資料擴增</dt><dd>把訓練圖隨機變化一下，讓模型看到更多樣子。</dd>
+</dl>
+<div class="must"><h3>要會講</h3><ul>
+<li>batch、epoch 是什麼？你們設多少？</li>
+<li>warmup 和 cosine 在做什麼？為什麼要這樣？</li>
+<li>怎麼看出過擬合？怎麼解決？</li>
+</ul></div>
+</div></section>
+
+<section class="band" id="journey"><div class="wrap">
+<h2><small>你做的</small>分數怎麼一步步變高</h2>
+<p class="key">最有用的三招：把框縮小、讓幾個模型投票、跟完全不同的模型合併。</p>
+<ul class="tl" id="tl"></ul>
+<p class="aside"><b>老實講</b>到「兩個模型投票」為止，所有設定都是用自己的模擬考決定的，那時分數是 0.17999。之後的門檻、縮框比例、合併方式，是看 Kaggle 分數挑出來的，等於偷看考卷，分數會比較好看。口試時主動講這件事，比被問出來好。</p>
+<h3>試過但沒用的</h3>
+<table class="stack">
+<thead><tr><th>試了什麼</th><th>結果</th><th>為什麼沒用（簡單說）</th></tr></thead>
+<tbody id="fails"></tbody></table>
+</div></section>
+
+<section class="band" id="code"><div class="wrap">
+<h2><small>你做的</small>程式：助教最可能問的七段</h2>
+<p class="key">每段先看程式，再看「這段在做什麼」。不用背程式碼，但要能講出每一行的目的。</p>
+<p>檔案都在 GitHub Leo 分支的 <code>Leo_FasterRCNN/</code> 資料夾。</p>
+
+<details open><summary><span>讀一張圖，翻轉時框也要跟著翻（train_baseline.py）</span></summary><div>
+<pre><code>img = Image.open(f<span class="s">"{self.img_dir}/{pid}.png"</span>).convert(<span class="s">"RGB"</span>)
+boxes = torch.tensor(self.boxes_by_id.get(pid, []), dtype=torch.float32).reshape(-1, 4)
+<span class="k">if</span> self.train <span class="k">and</span> random.random() &lt; 0.5:
+    img = TF.hflip(img)
+    boxes[:, [0, 2]] = SIZE - boxes[:, [2, 0]]
+target = {<span class="s">"boxes"</span>: boxes, <span class="s">"labels"</span>: torch.ones(len(boxes), dtype=torch.int64)}</code></pre>
+<p><b>第 1 行</b>：讀圖，灰階複製成 3 份（RGB）。<b>第 2 行</b>：拿出這張圖的框，沒有肺炎的圖就是空的。<b>第 3、4 行</b>：一半的機率把圖左右翻轉。<b>第 5 行</b>：框也要跟著翻。框記的是左邊界 x1 和右邊界 x2，翻過來以後，新的左邊界 = 512 − 舊的右邊界，新的右邊界 = 512 − 舊的左邊界，所以 0 和 2 要交叉對應。<b>第 6 行</b>：每個框的類別都是 1，代表肺炎。</p>
+<p class="easy">鏡子裡的左右會對調，框的左右邊界也要一起換。</p>
+</div></details>
+
+<details><summary><span>建模型：把最後一層換成 2 類</span></summary><div>
+<pre><code>model = fasterrcnn_resnet50_fpn(weights=FasterRCNN_ResNet50_FPN_Weights.DEFAULT, min_size=SIZE, max_size=SIZE)
+in_features = model.roi_heads.box_predictor.cls_score.in_features
+model.roi_heads.box_predictor = FastRCNNPredictor(in_features, 2)</code></pre>
+<p><b>第 1 行</b>：載入 COCO 學過的模型。<code>min_size</code>、<code>max_size</code> 設 512，不然它會自動把圖放大到 800，又慢又占記憶體。<b>第 2 行</b>：查出最後一層的輸入有幾個數字（1024 個），新的層要接得上。<b>第 3 行</b>：換成新的最後一層，只分 2 類：背景和肺炎。</p>
+</div></details>
+
+<details><summary><span>訓練一步：算錯多少，然後調整</span></summary><div>
+<pre><code><span class="k">with</span> torch.autocast(<span class="s">"cuda"</span>):
+    loss_dict = model(images, targets)
+    loss = sum(loss_dict.values())
+optimizer.zero_grad()
+scaler.scale(loss).backward()
+scaler.step(optimizer)
+scaler.update()
+scheduler.step()</code></pre>
+<p><b>autocast</b>：用省記憶體的數字格式計算（混合精度）。<b>第 2 行</b>：把圖和答案丟給模型，它直接回傳四種 loss。<b>第 3 行</b>：四個加起來。<b>zero_grad</b>：清掉上一步留下的計算結果。<b>backward</b>：算出每個參數該往哪個方向調。<b>step</b>：真的去調整。<b>scheduler.step</b>：更新步伐大小（warmup 和 cosine）。</p>
+<p class="easy">scaler 是配合混合精度用的：先把錯誤放大再算，避免太小的數字變成 0；調整之前再縮回來。</p>
+</div></details>
+
+<details><summary><span>算分數：照比賽規則（image_score）</span></summary><div>
+<pre><code><span class="k">if</span> len(gt_boxes) == 0 <span class="k">and</span> len(pred_boxes) == 0: <span class="k">return</span> None
+<span class="k">if</span> len(gt_boxes) == 0 <span class="k">or</span> len(pred_boxes) == 0: <span class="k">return</span> 0.0
+order = np.argsort(-pred_scores)
+ious = box_iou(pred_boxes[order], gt_boxes)
+<span class="k">for</span> t <span class="k">in</span> IOU_THRESHOLDS:
+    precisions.append(tp / (tp + fp + fn))
+<span class="k">return</span> np.mean(precisions)</code></pre>
+<p><b>第 1 行</b>：沒答案也沒預測，這張不算分。<b>第 2 行</b>：一邊有、一邊沒有，這張 0 分。<b>第 3 行</b>：把預測框按信心從高到低排，信心高的先配對。<b>第 4 行</b>：算每個預測框跟每個答案框的 IoU。<b>第 5、6 行</b>：8 條及格線各算一次分數。<b>第 7 行</b>：取平均。</p>
+<p class="easy">這段是自己照比賽規則寫的，所以模擬考的算法跟 Kaggle 一樣。</p>
+</div></details>
+
+<details><summary><span>翻轉預測：考試時也把圖翻過來再看一次（flip_preds.py）</span></summary><div>
+<p>把測試圖左右翻轉，丟進同一個模型，得到的框再翻回原本的位置。這樣同一個模型就多給了一份意見。</p>
+<p class="easy">寫完考卷，把考卷倒過來再檢查一遍。</p>
+</div></details>
+
+<details><summary><span>四份預測合併：座標融合（pp.py、pp3.py）</span></summary><div>
+<pre><code>keep = nms(b, s, 0.3)
+m = box_iou(b[keep], b) &gt; 0.3
+<span class="k">for</span> r <span class="k">in</span> m:
+    ns.append(sum(s[best]) / n)
+    nb.append((b[best] * s[best, None]).sum(0) / s[best].sum())</code></pre>
+<p>四份預測是：v1、v1 翻轉、v2、v2 翻轉。把它們的框全部倒在一起，位置重疊超過 0.3 的算同一組。<b>每組的分數</b> = 四份分數的平均，沒畫到的那份算 0。<b>每組的框</b> = 四個框的平均位置，信心越高的框影響越大。最後每張最多留 2 個框，分數超過 0.55 才交出去，再把框縮成原本的 86%。</p>
+<p class="easy">四個人都說這裡有肺炎，分數才會高；只有一個人說有，分數會被除以 4，通常就過不了門檻。</p>
+</div></details>
+
+<details><summary><span>跟 William 合併（mergeW.py）</span></summary><div>
+<p>William 用的是另一種模型（YOLO），他的分數最高只到 0.44，我們的常到 0.9，兩邊的尺度不一樣，不能直接平均。</p>
+<ol class="steps">
+<li><b>先換算分數</b>：他第 1 名的框，換成我們第 1 名的分數；他第 2 名的框，換成我們第 2 名的分數，以此類推。</li>
+<li><b>配對</b>：他的框如果跟我們某個框重疊超過 0.3，就算同一個病灶；配不到的自己算一組。</li>
+<li><b>平均</b>：分數 = 0.5 x 我們 + 0.5 x 他，沒畫到的算 0。分數超過 0.45 才交出去。</li>
+</ol>
+<p class="easy">兩個不同的醫生會診，兩個都說有，才比較可信。</p>
+<p>檢查方法：把權重全部給我們時，輸出跟原本 0.19910 的檔案一模一樣，證明合併程式沒有弄壞原本的結果。</p>
+</div></details>
+</div></section>
+
+<section class="band" id="problems"><div class="wrap">
+<h2><small>反思</small>遇到的問題</h2>
+<p class="key">最大的謎：模擬考 0.25，Kaggle 卻只有 0.20。</p>
+<h3>模擬考比 Kaggle 高很多</h3>
+<p>最可能的原因是，Kaggle 測試集的框是另一批醫師標的，框得比較小、比較緊。證據是：把框縮小，在模擬考上分數變差，在 Kaggle 上分數卻變好。</p>
+<p class="easy">模擬考和正式考是不同老師出的，評分標準不太一樣。</p>
+<h3>Kaggle 的 Public 分數不能信</h3>
+<p>Kaggle 有兩種分數。Public 只用了測試集約 1% 的圖，大概 30 張；Private 用了約 99%。只有 30 張的話，錯幾張分數就大跳，所以我們只看 Private。</p>
+<h3>電腦的限制</h3>
+<p>筆電顯示卡只有 8GB。訓練好幾次被系統中斷，後來改成自己開 PowerShell 跑；顯示卡過熱時也會自動降速。</p>
+<h3>還可以改進的地方</h3>
+<p>第一，誤畫的框有 98.9% 出現在「不正常但不是肺炎」的片子，模型會把別的毛病看成肺炎，可以多拿這類片子來訓練。第二，X 光拍攝的方向（AP 或 PA）跟肺炎很有關係，可以加進模型。第三，換更大的顯示卡，試更大的圖和更強的模型。</p>
+<div class="must"><h3>要會講</h3><ul>
+<li>為什麼模擬考和 Kaggle 分數差這麼多？</li>
+<li>Public 和 Private 差在哪？</li>
+<li>模型最常在哪種片子上犯錯？</li>
+</ul></div>
+</div></section>
+
+<section class="band" id="team"><div class="wrap">
+<h2><small>分工</small>四個人做了什麼</h2>
+<p class="key">四個人各走一條路，最後你的模型和 William 的合併，分數最好。</p>
+<table class="stack">
+<thead><tr><th>組員</th><th>做了什麼</th><th class="n">最好分數</th></tr></thead>
+<tbody>
+<tr><td>Leo（你）</td><td>Faster R-CNN 訓練、資料擴增、自己寫評分程式、投票與合併、縮框，以及跟 William 合併</td><td class="n">0.20877</td></tr>
+<tr><td>William</td><td>YOLO11m，再加一個先判斷「有沒有肺炎」的分類器</td><td class="n">0.19070</td></tr>
+<tr><td>Hanson</td><td>直接讀 DICOM 的 Faster R-CNN 流程、本機展示網頁、三個模型合併</td><td class="n">0.12820</td></tr>
+<tr><td>uuri</td><td>Faster R-CNN baseline</td><td class="n">請跟本人確認</td></tr>
+</tbody></table>
+<p>被問到「你跟 William 差在哪」時：他用的是<b>一步到位</b>的 YOLO，另外用一個分類器決定哪些圖要畫框；你用的是<b>先圈再看</b>的 Faster R-CNN，讓模型自己的信心分數決定。</p>
+<p class="aside"><b>注意</b>Hanson、uuri 的內容是從 GitHub 推測的，以組員做好的投影片為準。</p>
+</div></section>
+
+<section class="band" id="qa"><div class="wrap">
+<h2><small>練習</small>問答：先自己講，再點開對答案</h2>
+<div class="qbar">
+<button type="button" data-f="all" aria-pressed="true">全部</button>
+<button type="button" data-f="t" aria-pressed="false">老師會問</button>
+<button type="button" data-f="a" aria-pressed="false">助教會問</button>
+<input id="qs" type="search" placeholder="搜尋，例如 NMS、過擬合" aria-label="搜尋問題">
+<span id="qcount"></span>
+</div>
+<div id="qlist" class="qa"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>資料來源：Leo 分支的 README、訓練紀錄、kaggle_submissions.csv（110 筆），William 分支的 PROGRESS.md，以及 Kaggle Private 排行榜（2026-12-09 查詢）。程式由 Claude Code 協助撰寫，每個檔案第一行都有標註。</p>
+</div></footer>
+
+<script>
+{
+const L=[
+ ["第一版模型","10/25，Faster R-CNN 訓練 3 遍",0.13139],
+ ["把框縮成 87.5%","照第 1 名的做法",0.15278],
+ ["訓練久一點，挑最好那一遍","第 3 遍最好",0.16831],
+ ["資料擴增 + 兩個模型投票","10/27，全部用模擬考決定",0.17999],
+ ["改門檻和縮框比例 *","10/28",0.19516],
+ ["四份預測合併、每張最多 2 框 *","加上翻轉預測",0.19910],
+ ["跟 William 的模型合併 *","12/09",0.20877]];
+const MAX=0.27,pct=v=>(v/MAX*100).toFixed(2)+'%';
+document.getElementById('ladder').innerHTML=L.map(([a,b,v],i)=>{const fin=i===L.length-1;return `<div class="rung ${fin?'fin':''}" title="${a}：${v.toFixed(5)}"><div class="lab">${a}<small>${b}</small></div><div class="track"><div class="fill ${fin?'fin':''}" style="width:${pct(v)}"></div><div class="mark" style="left:${pct(0.2046)}"></div><div class="mark" style="left:${pct(0.25475)}"></div></div><div class="val">${v.toFixed(3)}</div></div>`}).join('');
+
+const svg=document.getElementById('iouSvg'),dx=document.getElementById('dx'),sc=document.getElementById('sc'),fp=document.getElementById('fp');
+const G={x:165,y:85,w:85,h:135};
+function iou(a,b){const x1=Math.max(a.x,b.x),y1=Math.max(a.y,b.y),x2=Math.min(a.x+a.w,b.x+b.w),y2=Math.min(a.y+a.h,b.y+b.h);const i=Math.max(0,x2-x1)*Math.max(0,y2-y1);return i/(a.w*a.h+b.w*b.h-i)}
+function drawIoU(){
+ const s=sc.value/100,w=G.w*s,h=G.h*s,cx=G.x+G.w/2+ +dx.value,cy=G.y+G.h/2;
+ const P={x:cx-w/2,y:cy-h/2,w,h},v=iou(G,P),extra=fp.checked;
+ let tot=0,chips='';
+ for(let t=0.40;t<0.7501;t+=0.05){const hit=v>t;const tp=hit?1:0,f=extra?1:0,fn=hit?0:1;tot+=tp/(tp+f+(hit?0:1)+fn);chips+=`<span class="chip ${hit?'y':'x'}">及格線 ${t.toFixed(2)} ${hit?'過':'沒過'}</span>`}
+ svg.innerHTML=`<ellipse cx="88" cy="150" rx="56" ry="118" fill="#1f2a36"/><ellipse cx="212" cy="150" rx="56" ry="118" fill="#1f2a36"/>
+ <rect x="${G.x}" y="${G.y}" width="${G.w}" height="${G.h}" fill="none" stroke="#f08a5a" stroke-width="3"/>
+ <rect x="${P.x}" y="${P.y}" width="${P.w}" height="${P.h}" fill="none" stroke="#9fb7dc" stroke-width="3" stroke-dasharray="7 5"/>
+ ${extra?'<rect x="55" y="170" width="60" height="70" fill="none" stroke="#9fb7dc" stroke-width="3" stroke-dasharray="7 5"/>':''}`;
+ document.getElementById('iouV').textContent=v.toFixed(2);
+ document.getElementById('scV').textContent=(tot/8).toFixed(3);
+ document.getElementById('chips').innerHTML=chips;
+}
+[dx,sc,fp].forEach(e=>e.addEventListener('input',drawIoU));drawIoU();
+
+const T=[
+ ["10/25","第一版模型","Faster R-CNN 訓練 3 遍，模擬考 0.2285，Kaggle 0.13139。",1],
+ ["10/25","把框縮小","每個框以中心點縮成 87.5%，Kaggle 從 0.131 升到 0.153。簡單說：模型畫的框比醫師大，縮小後重疊比較多。",1],
+ ["10/25","訓練 8 遍，挑最好的一遍","第 3 遍最好，之後開始死背（過擬合）。Kaggle 0.16831。",1],
+ ["10/27","資料擴增 + 兩個模型投票","v1、v2 都加上資料擴增，再讓兩個投票：兩個都說有，分數才高。Kaggle 0.17999。這是沒偷看考卷的最好成績。",1],
+ ["10/28","調門檻和縮框比例","試了 14 種組合，門檻 0.55、縮成 86% 最好，0.19516。這一步有看 Kaggle 分數。",1],
+ ["10/28","四份預測合併","再加上翻轉預測，共四份；框的位置取平均，每張最多 2 個框。0.19910。",1],
+ ["10/28~29","換種子、換切法、圖放大、多訓練幾遍","全部沒有超過 0.19910。這台筆電大概就到這裡了。",0],
+ ["12/09","跟 William 的模型合併","兩種完全不同的模型會診，0.20877，大約第 26 名。",1]];
+document.getElementById('tl').innerHTML=T.map(([d,a,b,ok])=>`<li class="${ok?'':'fail'}"><div class="when">${d}</div><div><b>${a}</b><p>${b}</p></div></li>`).join('');
+const F=[
+ ["另外訓練一個「有沒有肺炎」的分類器","反而變差","我們的偵測模型自己判斷有沒有肺炎就比它準，讓比較差的去否決比較好的，只會刪掉對的框"],
+ ["RetinaNet（一步到位的模型）","模擬考 0.1817","比 Faster R-CNN 差很多"],
+ ["把模擬考的圖也拿去訓練","0.17093","沒有模擬考，就挑不出最好的那一遍"],
+ ["把圖放大到 640","沒有變好","訓練一樣久的情況下，大圖學得比較慢"],
+ ["換隨機種子、換切法再訓練一次","0.18781 到 0.19508","新模型比較弱，加進來反而拖累"],
+ ["用不同大小的圖預測再合併","0.19363 到 0.19597","模型只學過 512 的圖，其他大小看不太懂"]];
+document.getElementById('fails').innerHTML=F.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+const Q=[
+ ["t","這個比賽要模型做什麼？","在胸部 X 光上用框標出肺炎的位置，每個框附一個信心分數。這叫物件偵測，比分類多了「在哪裡」。",""],
+ ["t","分數怎麼算？","看預測框跟醫師框重疊多少（IoU）。及格線從 0.40 到 0.75 換 8 次，每次算「框對的 ÷（框對 + 框錯 + 漏掉）」，取平均。健康的片子畫了框就是 0 分。",""],
+ ["t","為什麼選 Faster R-CNN？","它先圈出可疑區域再仔細看，框得比較準；而且有 COCO 學過的版本可以直接拿來改。我們也試了一步到位的 RetinaNet，分數差很多（0.18 對 0.24）。",""],
+ ["t","Faster R-CNN 怎麼運作？","兩步。實習醫師（RPN）先在圖上擺很多預設框，挑出約 1000 個可疑的地方；主治醫師（偵測頭）把每個地方裁下來看，判斷是不是肺炎，再把框修準。前面還有 ResNet50 和 FPN 負責從圖裡抓線索。","用實習醫師和主治醫師的比喻講，最好記。"],
+ ["t","什麼是 anchor（預設框）？","事先在圖上每個位置擺好的參考框，有 3 種長寬比。模型只要學「這個框要移多少、放大多少」，比從零開始畫容易。",""],
+ ["t","FPN 是做什麼的？","把不同大小的線索整理在一起。前面的層看得細、後面的層看得廣，FPN 把兩種結合起來，大病灶和小病灶都找得到。",""],
+ ["t","用 COCO 預訓練算不算作弊？","不算。這叫遷移學習，就是拿學過看照片的模型來改，只把最後一層換成 2 類。課程沒有禁止，比賽也允許，第 1 名也有用。",""],
+ ["t","為什麼用 SGD？","偵測模型最常用的就是 SGD 加 momentum，官方訓練這些模型也是用這個。我們是在改已經學過的模型，SGD 比較穩。","沒有實際跟 Adam 比較過，被追問就老實說。"],
+ ["t","warmup 和 cosine 是什麼？","warmup：前 500 步先小步走，避免一開始就把學過的東西弄壞。cosine：之後步伐慢慢變小，最後停得比較穩。",""],
+ ["t","怎麼知道有沒有過擬合？","看兩個數字：訓練時的錯誤一直下降，模擬考分數卻在第 3 遍之後不再進步，這就是在死背。加了資料擴增之後就改善了。",""],
+ ["t","模擬考 0.25、Kaggle 只有 0.20，為什麼？","Kaggle 測試集的框比較緊，可能是另一批醫師標的。證據：把框縮小，模擬考變差，Kaggle 卻變好。",""],
+ ["t","Public 和 Private 差在哪？","Public 只用了約 30 張圖，錯幾張分數就大跳，不可信。Private 用了約 99% 的圖，才是真正的排名。",""],
+ ["t","縮框為什麼有效？","模型畫的框比 Kaggle 的答案大，縮小以後重疊比例變高，能過的及格線變多。第 1 名和第 3 名也都有縮框。",""],
+ ["t","你們有沒有用測試集調參數？","有，要老實講。到 0.17999 為止都只用自己的模擬考決定；之後的門檻、縮框比例、合併方式，有看 Kaggle 分數，等於偷看考卷，分數偏好看。報告兩個數字都有列。","這題最重要，主動講。"],
+ ["t","為什麼合併有用？","不同模型犯的錯不一樣。兩個都說有才給高分，亂畫的框就會被壓下去。v1 加 v2 從 0.2386 升到 0.2435；再跟 William 的 YOLO 合併，從 0.199 升到 0.209。",""],
+ ["t","分類器為什麼沒用？","我們的偵測模型自己判斷有沒有肺炎就比分類器準（0.8931 對 0.8831），用比較差的去否決比較好的，只會把對的框刪掉。",""],
+ ["t","模型最常錯在哪？","誤畫的框 98.9% 出現在「不正常但不是肺炎」的片子。模型會把別的毛病看成肺炎。",""],
+ ["t","你們排第幾？","0.20877 大約是 344 隊裡的第 26 名。不過稍微改一下設定就落在 0.204 到 0.206，比較保險的說法是前 30 左右；而且是比賽結束後才補交的，只是換算的。",""],
+ ["t","如果還有時間，下一步做什麼？","多拿「不正常但不是肺炎」的片子來訓練；把拍攝方向加進去；換更大的顯示卡，試大圖和更強的模型。",""],
+ ["t","你負責什麼？跟 William 差在哪？","我做 Faster R-CNN：訓練、資料擴增、評分程式、投票合併，最後再把 William 的結果合進來。他用一步到位的 YOLO 加分類器；我用先圈再看的 Faster R-CNN。",""],
+ ["a","資料怎麼處理？","DICOM 讀出來，縮成 512 x 512 的 PNG，框也縮一半。灰階複製成 3 份，因為模型吃彩色圖。按三種類別比例，切 80% 訓練、20% 驗證。",""],
+ ["a","翻轉時框怎麼處理？","boxes[:, [0, 2]] = SIZE - boxes[:, [2, 0]]。翻過來左右會對調，新的左邊界 = 512 − 舊的右邊界，新的右邊界 = 512 − 舊的左邊界。",""],
+ ["a","沒有肺炎的圖怎麼辦？","框給一個空的（0 個框）。模型就會學到整張都是背景，知道什麼時候不要畫。",""],
+ ["a","換最後一層那段在做什麼？","先查出最後一層的輸入有 1024 個數字，再換成 FastRCNNPredictor(1024, 2)，只分背景和肺炎 2 類。",""],
+ ["a","min_size 為什麼設 512？","不設的話，模型會自動把圖放大到 800，又慢又占記憶體，而且圖本來就只有 512。",""],
+ ["a","loss_dict 裡面有什麼？","四個：RPN 有沒有猜對有東西、RPN 圈得準不準、最後的分類對不對、最後的框準不準。加起來就是總 loss。",""],
+ ["a","zero_grad、backward、step 各做什麼？","zero_grad 清掉上一步的結果；backward 算出每個參數該往哪個方向調；step 真的去調整。",""],
+ ["a","GradScaler 是什麼？","配合混合精度用的。短的數字格式太小會變成 0，所以先把 loss 放大再算，調整前再縮回來。",""],
+ ["a","門檻怎麼選？","從 0.10 試到 0.95，每 0.05 試一次，看哪條線讓模擬考分數最高，就用那條。",""],
+ ["a","image_score 怎麼配對？","預測框按信心從高到低排，每個框去找「還沒被配對、重疊最多、而且超過及格線」的答案框，找到就算框對一個。",""],
+ ["a","NMS 是什麼？","同一個地方有好幾個重疊的框時，只留分數最高的，其他刪掉。",""],
+ ["a","座標融合跟 NMS 差在哪？","NMS 只留一個框，其他丟掉；座標融合是把同一組的框位置取平均，信心高的影響大，資訊沒丟掉，框更準。",""],
+ ["a","mergeW 為什麼要換算分數？","William 的分數最高只到 0.44，我們的常到 0.9，直接平均他的意見會被吃掉。按排名換算後，兩邊尺度就一樣了。",""],
+ ["a","上傳的檔案長什麼樣？","每一行是病人編號，加上「信心 x y 寬 高」重複，座標要換回 1024 的大小。沒有框就留空。",""],
+ ["a","訓練要多久？","筆電 RTX 4060（8GB），v1 一遍約 25 分鐘，v2 約 35 分鐘，4 遍約 2 小時。",""],
+ ["a","有沒有用 AI 寫程式？","有，用 Claude Code 協助，每個檔案第一行都有標註。實驗怎麼做、結果怎麼判斷是自己決定的，每段程式也要自己能解釋。","老實講，課程規定要註明。"]];
+let f='all',qv='';
+const box=document.getElementById('qlist');
+function renderQ(){
+ const items=Q.filter(([w,q,a])=>(f==='all'||w===f)&&(q+a).toLowerCase().includes(qv));
+ box.innerHTML=items.map(([w,q,a,tip])=>`<details><summary><span class="who ${w==='t'?'':'a'}">${w==='t'?'老師':'助教'}</span><span>${q}</span></summary><div><p class="ans">${a}</p>${tip?`<p class="tip">${tip}</p>`:''}</div></details>`).join('')||'<p>沒有符合的問題。</p>';
+ document.getElementById('qcount').textContent=`${items.length} 題`;
+}
+document.querySelectorAll('.qbar button').forEach(b=>b.addEventListener('click',()=>{f=b.dataset.f;document.querySelectorAll('.qbar button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderQ()}));
+document.getElementById('qs').addEventListener('input',e=>{qv=e.target.value.trim().toLowerCase();renderQ()});
+renderQ();
+}
+</script>
+</body>
+</html>
