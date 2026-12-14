@@ -6,9 +6,9 @@
     http://127.0.0.1:7860
 
 支援選配 CP1 提交檔：
-    若將楊程宇的 CP1 submission.csv 放到專案根目錄命名為 `cp1_submission.csv`
+    若將楊程宇的 CP1 submission.csv 放到專案根目錄或 `submissions/` 命名為 `cp1_submission.csv`
     （或 `CP1_baseline/submission.csv`），程式會自動載入為 Stage 1 (0.13139)；
-    否則自動使用本機現有的單模型無縮框基準 `submission_yolo_cls_s0.95.csv` (0.12748) 作為 Stage 1 對照。
+    否則自動使用本機現有的單模型無縮框基準 `submissions/submission_yolo_cls_s0.95.csv` (0.12748) 作為 Stage 1 對照。
 """
 from __future__ import annotations
 
@@ -154,7 +154,9 @@ def load_all_data():
     # Stage 1: Prefer user's CP1 submission if placed; else use local fold-0 baseline (0.12748)
     cp1_candidates = [
         (ROOT / "cp1_submission.csv", "Stage 1｜CP1 Baseline (0.13139)"),
+        (ROOT / "submissions" / "cp1_submission.csv", "Stage 1｜CP1 Baseline (0.13139)"),
         (ROOT / "CP1_baseline" / "submission.csv", "Stage 1｜CP1 Baseline (0.13139)"),
+        (ROOT / "submissions" / "submission_yolo_cls_s0.95.csv", "Stage 1｜單模型基準 (0.12748)"),
         (ROOT / "submission_yolo_cls_s0.95.csv", "Stage 1｜單模型基準 (0.12748)"),
     ]
     sub_s1, s1_label = {}, "Stage 1｜單模型基準"
@@ -164,7 +166,10 @@ def load_all_data():
             s1_label = lbl
             break
 
-    sub_cp2 = load_submission_csv(ROOT / "submission_ens_c0.03_t0.25.csv", is_zip_member=False)
+    cp2_path = ROOT / "submissions" / "submission_ens_c0.03_t0.25.csv"
+    if not cp2_path.is_file():
+        cp2_path = ROOT / "submission_ens_c0.03_t0.25.csv"
+    sub_cp2 = load_submission_csv(cp2_path, is_zip_member=False)
     sub_cp3_frcnn = load_submission_csv("G2_code/CP3_fasterrcnn/submissions/leo_only_fasterrcnn_private0.19910.csv", is_zip_member=True)
     sub_final = load_submission_csv("G2_code/CP3_fasterrcnn/submissions/final_merge_with_William_private0.20877.csv", is_zip_member=True)
 
